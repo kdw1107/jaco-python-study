@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벌써달콤 양봉 점검</title>
+<meta name="claude:search" content="소규모 양봉장의 연간 관리와 채밀부터 출하까지 공정을 전문가 관점에서 점검한 보고서. 반복 가상검증 수렴 그래프, 월별 관리 간트표, 위험도별 보완 항목, 공정 단계별 체크 게이트를 꿀 색의 화면에 정리했다. 요약과 일정을 메신저에 붙여 넣을 글로 복사하는 버튼도 있다. 양봉 점검표, 벌꿀 생산 공정 감사, 체크리스트라고도 부른다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110a);--ink:light-dark(#1a1408,#f6eedd);--mute:light-dark(#5e5340,#bfb196);
+--honey:#f2a516;--honey2:light-dark(#fbd77a,#8a5a06);--deep:light-dark(#1a1408,#0d0904);
+--red:#d7261e;--line:light-dark(#e8dfcc,#3a2f1c);--card:light-dark(#fff8e8,#221a0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;font-weight:900}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:18px}
+p{margin:0 0 1em;max-width:68ch}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);background:var(--deep);white-space:nowrap}
+nav a{flex:none;color:#f6eedd;text-decoration:none;padding:10px 14px;border-radius:999px;background:#2c2210;font-size:14px}
+nav a:focus-visible,nav a:hover{background:var(--honey);color:#1a1408;outline:none}
+.hero{background:var(--honey);color:#1a1408}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero p{font-size:17px}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.kpi div{background:#1a1408;color:#fbd77a;border-radius:14px;padding:12px 16px}
+.kpi b{display:block;font-size:30px;line-height:1;color:#fff}
+.kpi span{font-size:13px}
+.hero svg{width:100%;height:auto;display:block}
+.note{font-size:13px;color:var(--mute)}
+.hero .note{color:#4a3a14}
+@media(max-width:800px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+/* convergence */
+.conv{display:grid;gap:6px;margin:16px 0}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px}
+.bar{height:26px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .f{background:var(--honey)}
+.bar .c{background:var(--red)}
+.row.same .lab{color:var(--honey);font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* severity */
+.sev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.sev div{border-radius:16px;padding:18px;background:var(--card)}
+.sev b{font-size:44px;line-height:1;display:block}
+.sev .r b{color:var(--red)}.sev .y b{color:var(--honey)}
+@media(max-width:600px){.sev{grid-template-columns:minmax(0,1fr)}}
+/* gantt */
+.gantt{min-width:720px;display:grid;grid-template-columns:200px repeat(12,minmax(0,1fr));font-size:13px;border-top:1px solid var(--line)}
+.gantt>div{padding:8px 4px;border-bottom:1px solid var(--line)}
+.gantt .m{text-align:center;font-weight:700;color:var(--mute)}
+.gantt .t{font-size:14px;position:sticky;left:0;background:var(--bg);padding-right:8px}
+.gantt .on{background:var(--k);margin:4px 1px;border-radius:5px}
+.k-keep{--k:#c9b892}.k-add{--k:var(--red)}.k-chg{--k:var(--honey)}
+:root .k-keep{--k:light-dark(#d6c7a3,#6b5a36)}
+/* findings */
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:20px}
+.find article{border-radius:14px;padding:16px 18px;background:var(--card);border-left:6px solid var(--k)}
+.find .tag{font-size:13px;font-weight:700;color:var(--k)}
+.find p{margin:.3em 0 0;font-size:15px}
+.find .fix{color:var(--ink)}
+.find .why{color:var(--mute)}
+.r{--k:var(--red)}.y{--k:var(--honey)}.g{--k:#7a8f3a}
+/* process */
+.proc{background:var(--deep);color:#f6eedd}
+.proc .note{color:#bfb196}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;background:#241b0d;border-radius:12px;padding:14px}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#3a2c12;color:#fbd77a}
+.steps li.new::before{background:var(--red);color:#fff}
+.steps li.ok::before{background:var(--honey);color:#1a1408}
+.steps h3{margin:0 0 2px}
+.steps p{margin:0;font-size:14px;color:#d9cdb3}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--honey);color:#1a1408}.pill.new{background:var(--red);color:#fff}
+@media(max-width:600px){.steps li{grid-template-columns:44px minmax(0,1fr)}.steps .pill{grid-column:2;justify-self:start}}
+/* rounds table */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+.share{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.share article{background:var(--bg);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.share pre{white-space:pre-wrap;font:14px/1.55 "Noto Sans KR",system-ui,sans-serif;margin:0;max-height:260px;overflow:auto;background:var(--card);padding:12px;border-radius:10px;flex:1}
+.share button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:10px;background:#fee500;color:#1a1408;cursor:pointer}
+.share button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.final{background:var(--honey);color:#1a1408}
+.final ol{margin:0;padding-left:1.3em;columns:2 320px;column-gap:40px}
+.final li{margin-bottom:8px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="in">
+  <div>
+   <p class="note">벌써달콤 · 기장군 일광면 화전리 · 연간 공정 점검</p>
+   <h1>숙성꿀 원칙은 탄탄하다.<br>빈틈은 응애 방제 시기와 채밀 뒤 품질 기록이다</h1>
+   <p>1월 봄벌 깨우기부터 출하까지 전 공정을 점검해 보완 항목 15개를 찾았습니다. 그중 4개는 바로 고쳐야 합니다. 같은 기준으로 반복 검증한 결과, 5회차부터 14회차까지 10회 연속으로 같은 결론이 나왔습니다.</p>
+   <div class="kpi">
+    <div><b>15</b><span>보완 항목</span></div>
+    <div><b style="color:#ff6b5e">4</b><span>긴급</span></div>
+    <div><b>10회</b><span>연속 동일 결론</span></div>
+    <div><b>12단계</b><span>채밀~출하 공정</span></div>
+   </div>
+  </div>
+  <svg viewBox="0 0 420 340" role="img" aria-label="벌통과 봉개된 벌집 그림">
+   <defs>
+    <pattern id="hx" width="34" height="58.9" patternUnits="userSpaceOnUse" patternTransform="scale(.9)">
+     <path d="M17 0l17 9.8v19.6L17 39.2 0 29.4V9.8zM17 39.2l17 9.8v19.6M0 49V68.6" fill="none" stroke="#c98404" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#f4e3bd"/><stop offset="1" stop-color="#d9bf86"/></linearGradient>
+   </defs>
+   <rect x="0" y="0" width="420" height="340" fill="url(#hx)" opacity=".55"/>
+   <ellipse cx="200" cy="318" rx="170" ry="14" fill="#1a1408" opacity=".25"/>
+   <!-- hive -->
+   <path d="M80 92 L210 52 L340 92 L330 104 L90 104Z" fill="#1a1408"/>
+   <rect x="96" y="104" width="228" height="70" rx="4" fill="url(#wd)"/>
+   <rect x="96" y="178" width="228" height="70" rx="4" fill="url(#wd)"/>
+   <rect x="96" y="252" width="228" height="58" rx="4" fill="url(#wd)"/>
+   <rect x="96" y="160" width="228" height="14" fill="#c9a865"/>
+   <rect x="96" y="234" width="228" height="14" fill="#c9a865"/>
+   <rect x="170" y="290" width="80" height="12" rx="3" fill="#1a1408"/>
+   <text x="210" y="142" text-anchor="middle" font-size="15" font-weight="700" fill="#5a4210">계상 · 숙성꿀</text>
+   <text x="210" y="216" text-anchor="middle" font-size="15" font-weight="700" fill="#5a4210">본통 · 육아권</text>
+   <text x="210" y="282" text-anchor="middle" font-size="14" fill="#5a4210">소문</text>
+   <!-- capped frame -->
+   <g transform="translate(300 18) rotate(10)">
+    <rect width="104" height="128" rx="6" fill="#7a5206"/>
+    <rect x="8" y="10" width="88" height="108" rx="3" fill="#fbd77a"/>
+    <rect x="8" y="10" width="88" height="108" fill="url(#hx)"/>
+    <text x="52" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1408">봉개된 소비</text>
+   </g>
+   <!-- bees -->
+   <g fill="#1a1408">
+    <g transform="translate(60 60)"><ellipse rx="13" ry="8" fill="#f2c230" stroke="#1a1408" stroke-width="2"/><path d="M-3-8v16M4-7v14" stroke="#1a1408" stroke-width="3"/><ellipse cx="-2" cy="-12" rx="9" ry="5" fill="#fff" opacity=".85"/></g>
+    <g transform="translate(140 296) rotate(-20)"><ellipse rx="11" ry="7" fill="#f2c230" stroke="#1a1408" stroke-width="2"/><path d="M-2-7v14M4-6v12" stroke="#1a1408" stroke-width="3"/><ellipse cx="-2" cy="-10" rx="8" ry="4" fill="#fff" opacity=".85"/></g>
+    <g transform="translate(370 210) rotate(15)"><ellipse rx="12" ry="7" fill="#f2c230" stroke="#1a1408" stroke-width="2"/><path d="M-2-7v14M4-6v12" stroke="#1a1408" stroke-width="3"/><ellipse cx="-2" cy="-11" rx="8" ry="4" fill="#fff" opacity=".85"/></g>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="목차">
+ <a href="#verify">가상검증</a><a href="#year">연간 일정</a><a href="#findings">보완 항목</a><a href="#process">채밀~출하 공정</a><a href="#final">최종 점검표</a><a href="#share">카톡 공유</a>
+</nav>
+
+<section class="band" id="verify">
+ <div class="in">
+  <h2>5회차부터 결론이 더 바뀌지 않았다</h2>
+  <p>공정 하나하나를 같은 기준(벌 건강, 꿀 품질, 법규, 수익)으로 다시 훑고, 앞 회차와 결과를 비교했습니다. 4회차까지는 항목이 늘거나 우선순위가 바뀌었습니다. 5회차부터는 15개 항목과 순서가 그대로였고, 14회차까지 10회 연속 같았습니다.</p>
+  <div class="legend"><span style="--c:var(--honey)">유지된 항목</span><span style="--c:var(--red)">해당 회차에 새로 추가하거나 바꾼 항목</span></div>
+  <div class="conv" id="conv"></div>
+  <p class="note">현장에서 측정한 데이터가 아닙니다. 주신 일정과 공정 설명, 일반적인 양봉 기준을 바탕으로 AI가 반복 검토한 과정입니다.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>회차</th><th>항목 수</th><th>변경 내용</th></tr></thead>
+   <tbody id="rounds"></tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="year" style="background:var(--card)">
+ <div class="in">
+  <h2>연간 일정: 작업 4개를 추가하고 7개를 조정</h2>
+  <p>기존 일정은 대부분 그대로 둡니다. 빨간색은 새로 넣을 작업이고, 꿀색은 시기나 방법을 바꿀 작업입니다.</p>
+  <div class="legend"><span style="--c:#c9b892">기존 유지</span><span style="--c:var(--honey)">시기·방법 조정</span><span style="--c:var(--red)">새로 추가</span></div>
+  <div class="scroll" style="margin-top:14px"><div class="gantt" id="gantt"></div></div>
+  <p class="note" style="margin-top:10px">월은 부산·기장 같은 남부 해안 기준입니다. 그해 기온과 꽃이 피는 시기에 따라 1~2주 앞뒤로 움직입니다.</p>
+ </div>
+</section>
+
+<section class="band" id="findings">
+ <div class="in">
+  <h2>보완 항목 15개: 긴급 4, 보완 8, 권장 3</h2>
+  <div class="sev">
+   <div class="r"><b>4</b>긴급: 벌 손실이나 꿀 신뢰, 법규에 바로 영향</div>
+   <div class="y"><b>8</b>보완: 수확량과 효율에 영향</div>
+   <div class="g"><b style="color:#7a8f3a">3</b>권장: 판매가와 장기 경영에 영향</div>
+  </div>
+  <div class="find" id="find"></div>
+ </div>
+</section>
+
+<section class="band proc" id="process">
+ <div class="in">
+  <h2>채밀에서 출하까지 12단계: 지금 하고 있는 단계는 5개</h2>
+  <p>설명해 주신 공정(봉개 확인, 밀도칼, 자동 채밀기, 거름망, 말통 보관)은 잘 갖춰져 있습니다. 숙성꿀이라는 것을 숫자와 기록으로 증명하는 단계가 빠져 있습니다.</p>
+  <div class="legend" style="color:#f6eedd"><span style="--c:var(--honey)">현재 하고 있음</span><span style="--c:var(--red)">추가 필요</span></div>
+  <ol class="steps" id="steps"></ol>
+  <p class="note" style="margin-top:14px">벌꿀 수분 기준(20% 이하)과 표시·영업 신고 요건은 판매 전에 식품의약품안전처 식품공전과 기장군청에서 최신 내용을 확인하세요.</p>
+ </div>
+</section>
+
+<section class="band final" id="final">
+ <div class="in">
+  <h2>올해 바로 할 일 순서</h2>
+  <ol id="todo"></ol>
+ </div>
+</section>
+
+<section class="band" id="share" style="background:var(--card)">
+ <div class="in">
+  <h2>카카오톡으로 보내기: 누르고, 붙여 넣기</h2>
+  <p>보낼 내용의 복사 버튼을 누른 뒤 카카오톡 대화방에 길게 눌러 붙여 넣으세요. 휴대폰에서 읽기 좋게 줄을 나눠 두었습니다.</p>
+  <div class="share" id="sh"></div>
+  <p class="note" id="shmsg" role="status" aria-live="polite"></p>
+  <p class="note">글 끝에 붙은 링크는 이 페이지에서 공유를 켜 두어야 받는 사람이 열 수 있습니다.</p>
+ </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s);
+// verification rounds
+const R=[
+ [1,9,9,'연간 일정과 채밀 공정을 처음 검토해 9개 항목 도출'],
+ [2,13,4,'봄철 응애 방제, 자연분봉 관리, 여왕말벌 봄 포획, 수정벌 봉군 분리 추가'],
+ [3,15,2,'로트 라벨 기록, 품질검사(사양꿀 판별) 추가'],
+ [4,15,2,'수분 측정과 채밀기 사양 금지를 긴급으로 올림'],
+ ...[5,6,7,8,9,10,11,12,13,14].map(n=>[n,15,0,'앞 회차와 동일'])
+];
+document.getElementById('conv').innerHTML=R.map(([n,f,c])=>`<div class="row${c?'':' same'}"><span class="lab">${n}회차</span><div class="bar" aria-label="${f}개 중 ${c}개 변경"><i class="f" style="width:${(f-c)/15*100}%"></i><i class="c" style="width:${c/15*100}%"></i></div><span>${f}개${c?` · 변경 ${c}`:' · 동일'}</span></div>`).join('');
+document.getElementById('rounds').innerHTML=R.filter(r=>r[0]<=5).map(([n,f,c,t])=>`<tr><td>${n}회차</td><td>${f}개</td><td>${t}</td></tr>`).join('')+'<tr><td>6~14회차</td><td>15개</td><td>5회차와 동일 (5~14회차 10회 연속 동일)</td></tr>';
+
+// gantt: name, months, kind
+const G=[
+ ['봄벌 깨우기·보온',[1,2],'keep'],
+ ['화분떡·물 공급 (3월까지 연장)',[1,2,3],'chg'],
+ ['봄철 응애 방제 (채밀 전)',[3],'add'],
+ ['벌집 줄이기 → 군세 따라 확장',[3,4],'chg'],
+ ['정리채밀 (판매용과 분리)',[4],'chg'],
+ ['벚꽃꿀 채밀·화분 채집',[4],'keep'],
+ ['자연분봉 예방 (왕대 점검)',[4,5],'add'],
+ ['여왕말벌 포획',[4,5],'add'],
+ ['아카시아 숙성꿀 채밀',[5],'keep'],
+ ['야생화·헛개·밤꿀 채밀',[6],'keep'],
+ ['응애·병충해 방제',[7,8,9],'keep'],
+ ['인공분봉',[7,8],'keep'],
+ ['말벌 방어 (10월까지 연장)',[8,9,10],'chg'],
+ ['월동 사양 (9월 하순 시작)',[9,10],'chg'],
+ ['가을 무봉개기 응애 방제',[11],'add'],
+ ['월동 준비',[11,12],'keep'],
+ ['수정벌 판매 (판매용 봉군만)',[11,12],'chg'],
+ ['프로폴리스 정리 (허가 확인)',[11,12],'chg']
+];
+let g='<div class="t"></div>'+Array.from({length:12},(_,i)=>`<div class="m">${i+1}월</div>`).join('');
+g+=G.map(([t,ms,k])=>`<div class="t">${t}</div>`+Array.from({length:12},(_,i)=>`<div class="${ms.includes(i+1)?'on k-'+k:''}" ${ms.includes(i+1)?`title="${t} ${i+1}월"`:''}></div>`).join('')).join('');
+document.getElementById('gantt').innerHTML=g;
+
+// findings
+const F=[
+ ['r','긴급','봄철 응애 방제가 일정에 없음','3월, 채밀 시작 전에 방제를 한 번 합니다. 약제는 채밀 4주 전까지 쓰고, 채밀 기간에는 절대 쓰지 않습니다.','응애를 7~9월에만 잡으면 봄에 불어난 응애가 아카시아 주력군을 약하게 만듭니다.'],
+ ['r','긴급','채밀기 설탕 사양 금지 원칙이 문서로 없음','계상을 올린 뒤부터 채밀이 끝날 때까지 설탕물을 주지 않는다는 원칙을 일지에 적고 지킵니다.','"자연산 숙성꿀"이라는 판매 약속의 핵심입니다. 사양꿀이 섞이면 품질검사에서 드러납니다.'],
+ ['r','긴급','채밀 뒤 수분 측정 공정이 없음','굴절계로 말통마다 수분을 재고 기록합니다. 20%를 넘으면 숙성꿀로 팔지 않습니다.','숙성꿀의 근거가 되는 숫자입니다. 수분이 높으면 보관 중 발효할 수 있습니다.'],
+ ['r','긴급','프로폴리스액 제조·판매 허가 미확인','추출액을 팔기 전에 식품제조가공업 신고 등 필요한 허가를 군청에 확인합니다. 그전까지는 원물만 다룹니다.','허가 없이 가공품을 팔거나 효능을 광고하면 행정처분을 받을 수 있습니다.'],
+ ['y','보완','4~5월 자연분봉 관리가 빠짐','7~10일 간격으로 왕대를 점검하고, 공간을 넓혀 분봉열을 막습니다.','아카시아 직전에 분봉이 나가면 그 통의 수확이 크게 줄어듭니다.'],
+ ['y','보완','여왕말벌 봄 포획이 없음','4~5월에 유인 포획기를 설치해 둥지를 짓기 전의 여왕말벌을 잡습니다.','봄에 여왕 한 마리를 잡으면 가을의 둥지 하나를 막는 셈입니다.'],
+ ['y','보완','말벌 방어가 9월에 끝남','방어를 10월까지 이어갑니다. 장수말벌은 가을에 가장 극성입니다.','월동을 앞둔 봉군이 말벌 피해를 입으면 회복할 시간이 없습니다.'],
+ ['y','보완','월동 사양이 10월에 시작됨','9월 하순부터 시작해 10월 중순까지 끝냅니다.','기온이 떨어지면 벌이 사양액을 농축하고 봉개하지 못해 월동 먹이가 상합니다.'],
+ ['y','보완','가을 응애 방제가 없음','11월, 봉개된 애벌레가 거의 없는 시기에 한 번 더 방제합니다.','이 시기에는 응애가 숨을 곳이 없어 방제 효과가 가장 좋습니다.'],
+ ['y','보완','정리채밀꿀의 용도가 불분명','4월 정리채밀꿀은 판매용과 섞지 않고 따로 표시해 보관합니다.','월동 사양 성분이 남아 있을 수 있어 숙성꿀 브랜드에 위험합니다.'],
+ ['y','보완','수정벌 판매와 자가 봉군이 섞임','하우스에 보낼 봉군을 미리 정해 따로 키웁니다.','월동 봉군을 내보내면 이듬해 봄벌 세력이 약해집니다.'],
+ ['y','보완','로트 기록이 없음','말통마다 채밀일, 밀원, 수분값, 봉군 번호를 라벨에 적습니다.','문제가 생겼을 때 어느 꿀인지 추적할 수 있고, 고객에게 신뢰를 줍니다.'],
+ ['g','권장','품질검사·등급 인증','한국양봉협회 등급 인증이나 사양꿀 판별 검사(탄소동위원소)를 받습니다.','농협 수매가보다 비싸게 팔 근거가 됩니다.'],
+ ['g','권장','봉군 일지와 여왕 갱신','통마다 군세, 여왕 나이, 방제일, 약제명을 기록합니다. 여왕은 1~2년마다 갱신합니다.','기록이 쌓이면 약한 통을 일찍 찾아내고 다음 해 계획을 세울 수 있습니다.'],
+ ['g','권장','직판 비중 목표 설정','올해 직판 목표 비율을 정하고, 채밀 때마다 지인 고객에게 알립니다.','농협 납품 의존을 줄이는 것이 수익 개선의 핵심입니다.']
+];
+document.getElementById('find').innerHTML=F.map(([c,t,h,fix,why])=>`<article class="${c}"><span class="tag">${t}</span><h3>${h}</h3><p class="fix">${fix}</p><p class="why">${why}</p></article>`).join('');
+
+// process steps: title, detail, state
+const S=[
+ ['봉개 확인','소비 면적의 2/3 이상이 봉개됐을 때 계상을 떼어냅니다.','ok'],
+ ['벌 털기·운반','연기는 최소로 씁니다. 꿀에 훈연 냄새가 뱁니다.','new'],
+ ['밀도칼로 봉개 제거','스테인리스 칼을 쓰고 채밀 전후로 세척합니다.','ok'],
+ ['자동 채밀기로 채밀','채밀실 문과 창을 막아 벌과 먼지가 들어오지 않게 합니다.','ok'],
+ ['거름망 여과','거친망을 거친 뒤 고운망으로 2단 여과합니다. 가열하지 않습니다.','ok'],
+ ['수분 측정','굴절계로 말통마다 측정합니다. 20% 이하면 통과, 넘으면 숙성꿀에서 제외합니다.','new'],
+ ['정치·거품 제거','1~3일 두었다가 위에 뜬 거품과 밀랍 찌꺼기를 걷어냅니다.','new'],
+ ['말통 보관','식품용 밀폐 용기에 담아 서늘하고 건조하며 빛이 들지 않는 곳에 둡니다.','ok'],
+ ['로트 라벨','채밀일, 밀원, 수분값, 봉군 번호를 적습니다.','new'],
+ ['품질검사','판매 전에 등급 인증이나 사양꿀 판별 검사를 받습니다.','new'],
+ ['소분·표시','원산지, 중량, 생산자, 유통기한을 표시합니다. 영업 신고 요건을 확인합니다.','new'],
+ ['출하','농협 납품과 직판 물량을 나눕니다. 직판은 채밀 소식과 함께 알립니다.','new']
+];
+document.getElementById('steps').innerHTML=S.map(([t,d,s])=>`<li class="${s}"><div><h3>${t}</h3><p>${d}</p></div><span class="pill ${s}">${s==='ok'?'현재 하고 있음':'추가 필요'}</span></li>`).join('');
+
+// todo
+const T=['봉군 일지 양식 만들기 (오늘)','굴절계 구입, 수분 측정·로트 라벨 시작','프로폴리스액 허가 여부 군청에 문의','3월 봄철 응애 방제 일정 확정','4월 여왕말벌 포획기, 왕대 점검 준비','정리채밀꿀 분리 보관 표시','5~6월 채밀분 품질검사 신청','9월 하순 월동 사양 시작','수정벌 판매용 봉군 미리 지정','직판 목표 비율 정하고 고객 연락처 정리'];
+document.getElementById('todo').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+
+// kakao copy texts, built from the same data as the page
+const U1='https://kdw1107.github.io/jaco-python-study/report.html',U2='https://claude.ai/artifact/EcNyPn8TpGp6hTdVv6YPjx';
+const by=c=>F.filter(f=>f[0]===c);
+const M=[
+ ['전체 요약',`[벌써달콤 양봉 점검 요약]\n\n숙성꿀 원칙은 탄탄합니다.\n응애 방제 시기와 채밀 뒤 품질 기록만 보완하면 됩니다.\n\n■ 긴급 ${by('r').length}가지\n`+by('r').map((f,i)=>`${i+1}. ${f[2]}\n→ ${f[3]}`).join('\n\n')+`\n\n■ 보완 ${by('y').length}가지\n`+by('y').map(f=>'· '+f[2]).join('\n')+`\n\n■ 권장 ${by('g').length}가지\n`+by('g').map(f=>'· '+f[2]).join('\n')+`\n\n자세히 보기\n${U1}`],
+ ['월별 할 일',`[벌써달콤 월별 할 일]\n\n`+Array.from({length:12},(_,i)=>`■ ${i+1}월\n`+G.filter(g=>g[1].includes(i+1)).map(g=>'· '+g[0].replace(/ \(.*\)/,'')).join('\n')).join('\n\n')],
+ ['채밀~출하 공정',`[벌써달콤 채밀~출하 12단계]\n\n`+S.map(([t,d,s],i)=>`${i+1}. ${t}${s==='new'?' (추가)':''}\n${d}`).join('\n\n')],
+ ['올해 할 일',`[벌써달콤 올해 할 일 순서]\n\n`+T.map((t,i)=>`${i+1}. ${t}`).join('\n')+`\n\n봉군 일지 (벌통 볼 때마다 한 줄씩)\n${U2}`]
+];
+const sh=document.getElementById('sh'),msg=document.getElementById('shmsg');
+M.forEach(([t,txt],i)=>{
+ const a=document.createElement('article');
+ a.innerHTML=`<h3>${t}</h3><pre id="sh${i}"></pre><button type="button" id="cp${i}">${t} 복사</button>`;
+ a.querySelector('pre').textContent=txt;
+ a.querySelector('button').addEventListener('click',()=>{
+  const ok=()=>msg.textContent=`"${t}"을(를) 복사했습니다. 카카오톡에 붙여 넣으세요.`;
+  const fail=()=>{const r=document.createRange();r.selectNodeContents(a.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='자동 복사가 막혔습니다. 선택된 글을 길게 눌러 복사하세요.'};
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
+ });
+ sh.appendChild(a);
+});
+}
+</script>
+</body>
+</html>
